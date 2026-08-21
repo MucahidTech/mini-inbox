@@ -1,50 +1,43 @@
 "use client";
 
+import DashboardLayout from "@/components/DashboardLayout";
 import { useTenant } from "@/lib/TenantContext";
 
 export default function HomePage() {
-  const {
-    tenants,
-    selectedTenantId,
-    selectedTenant,
-    isLoading,
-    error,
-    selectTenant,
-  } = useTenant();
+  const { selectedTenant, isLoading, error } = useTenant();
 
   return (
-    <main style={{ padding: "2rem", fontFamily: "sans-serif" }}>
-      <h1>Mini Inbox</h1>
+    <DashboardLayout>
+      <div className="flex-1 p-6 max-w-7xl mx-auto w-full">
+        {isLoading && (
+          <div className="flex items-center justify-center h-64 text-gray-400">
+            <span>Loading workspace data...</span>
+          </div>
+        )}
 
-      <div style={{ marginBottom: "1rem" }}>
-        <label htmlFor="tenant-select">Select Tenant: </label>
-        <select
-          id="tenant-select"
-          value={selectedTenantId ?? ""}
-          onChange={(e) => selectTenant(e.target.value)}
-          style={{ padding: "0.5rem", fontSize: "1rem" }}
-        >
-          <option value="" disabled>
-            -- Select a tenant --
-          </option>
-          {tenants.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        {error && (
+          <div className="bg-red-950/50 border border-red-800 text-red-200 p-4 rounded-lg text-sm">
+            <strong>Connection Error:</strong> {error}
+          </div>
+        )}
+
+        {!isLoading && !error && selectedTenant && (
+          <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+            <h2 className="text-xl font-bold text-white mb-2">
+              Welcome to {selectedTenant.name}
+            </h2>
+            <p className="text-gray-400 text-sm mb-4">
+              Select or switch tenants from the top right navigation bar. All
+              data queried below is strictly scoped to this tenant context.
+            </p>
+
+            <div className="inline-block bg-gray-800/60 border border-gray-700/50 rounded-md px-3 py-1.5 text-xs font-mono text-gray-300">
+              Tenant ID:{" "}
+              <span className="text-indigo-400">{selectedTenant.id}</span>
+            </div>
+          </div>
+        )}
       </div>
-
-      {isLoading && <p>Loading tenants...</p>}
-      {error && <p style={{ color: "red" }}>Error: {error}</p>}
-
-      {selectedTenant && (
-        <div>
-          <h2>Current Tenant</h2>
-          <p>ID: {selectedTenant.id}</p>
-          <p>Name: {selectedTenant.name}</p>
-        </div>
-      )}
-    </main>
+    </DashboardLayout>
   );
 }
