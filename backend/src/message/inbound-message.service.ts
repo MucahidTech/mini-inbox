@@ -51,6 +51,7 @@ export class InboundMessageService {
       // 2. Find or create Conversation
       const conversation =
         await this.conversationService.findOrCreateConversation(
+          dto.tenantId,
           customer.id,
           dto.from,
         );

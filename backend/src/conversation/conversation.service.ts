@@ -24,27 +24,19 @@ export class ConversationService {
    * This is used by InboundMessageService.
    */
   async findOrCreateConversation(
+    tenantId: string,
     customerId: string,
     from: string,
   ): Promise<Conversation> {
     let conversation = await this.prisma.tenantExt.conversation.findFirst({
-      where: { from },
+      where: {
+        tenantId,
+        from,
+      },
     });
 
     if (conversation) {
       return conversation;
-    }
-
-    const tenantId = (
-      await this.prisma.tenantExt.customer.findUnique({
-        where: { id: customerId },
-      })
-    )?.tenantId;
-
-    if (!tenantId) {
-      throw new BadRequestException(
-        '[ConversationService] Customer not found or has no tenant.',
-      );
     }
 
     return this.prisma.tenantExt.conversation.create({
