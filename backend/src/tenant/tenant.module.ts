@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TenantGuard } from './tenant.guard';
-import { TenantId } from './tenant-id.decorator';
+import { TenantController } from './tenant.controller';
 
 /**
  * TenantModule provides tenant-related infrastructure:
@@ -9,6 +9,7 @@ import { TenantId } from './tenant-id.decorator';
  * - TenantContext (already available as static class)
  */
 @Module({
+  controllers: [TenantController],
   providers: [TenantGuard],
   exports: [TenantGuard],
 })
