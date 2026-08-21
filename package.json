@@ -1,0 +1,24 @@
+{
+  "name": "mini-inbox",
+  "version": "1.0.0",
+  "description": "",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MucahidTech/mini-inbox.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MucahidTech/mini-inbox/issues"
+  },
+  "homepage": "https://github.com/MucahidTech/mini-inbox#readme"
+}
