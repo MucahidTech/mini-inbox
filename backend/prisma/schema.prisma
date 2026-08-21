@@ -1,13 +1,99 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Enums
+// ============================================
+
+enum MessageSender {
+  CUSTOMER
+  AI
+  OPERATOR
+}
+
+// ============================================
+// Models
+// ============================================
+
+model Tenant {
+  id                   String               @id @default(cuid())
+  name                 String
+  systemPrompt         String               @default("You are a helpful customer support assistant.")
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  customers            Customer[]
+  conversations        Conversation[]
+  messages             Message[]
+  knowledgeBaseEntries KnowledgeBaseEntry[]
+
+  @@map("tenants")
+}
+
+model Customer {
+  id            String         @id @default(cuid())
+  tenantId      String
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  from          String         // customer number
+  externalId    String?
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  conversations Conversation[]
+
+  @@unique([tenantId, from])
+  @@unique([tenantId, externalId])
+  @@index([tenantId])
+  @@map("customers")
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  from        String
+  isTakenOver Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  messages    Message[]
+
+  @@unique([tenantId, from])
+  @@index([tenantId])
+  @@index([tenantId, customerId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  tenantId       String
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         MessageSender
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([tenantId])
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model KnowledgeBaseEntry {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@map("knowledge_base_entries")
 }
