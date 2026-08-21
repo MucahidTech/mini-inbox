@@ -6,6 +6,7 @@ import { LLMModule } from './llm/llm.module';
 import { CustomerModule } from './customer/customer.module';
 import { ConversationModule } from './conversation/conversation.module';
 import { MessageModule } from './message/message.module';
+import { TenantModule } from './tenant/tenant.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { MessageModule } from './message/message.module';
     CustomerModule,
     ConversationModule,
     MessageModule,
+    TenantModule,
   ],
   controllers: [AppController],
   providers: [AppService],
