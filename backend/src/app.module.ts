@@ -7,6 +7,7 @@ import { CustomerModule } from './customer/customer.module';
 import { ConversationModule } from './conversation/conversation.module';
 import { MessageModule } from './message/message.module';
 import { TenantModule } from './tenant/tenant.module';
+import { WebhookModule } from './webhook/webhook.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { TenantModule } from './tenant/tenant.module';
     ConversationModule,
     MessageModule,
     TenantModule,
+    WebhookModule,
   ],
   controllers: [AppController],
   providers: [AppService],
