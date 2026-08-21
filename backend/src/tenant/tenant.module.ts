@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TenantGuard } from './tenant.guard';
+import { TenantInterceptor } from './tenant.interceptor';
 import { TenantController } from './tenant.controller';
 
 /**
@@ -10,7 +11,7 @@ import { TenantController } from './tenant.controller';
  */
 @Module({
   controllers: [TenantController],
-  providers: [TenantGuard],
-  exports: [TenantGuard],
+  providers: [TenantGuard, TenantInterceptor],
+  exports: [TenantGuard, TenantInterceptor],
 })
 export class TenantModule {}

@@ -6,10 +6,12 @@ import {
   Param,
   Post,
   UseGuards,
+  UseInterceptors,
   BadRequestException,
 } from '@nestjs/common';
 import { ConversationService } from './conversation.service';
 import { TenantGuard } from '../tenant/tenant.guard';
+import { TenantInterceptor } from '../tenant/tenant.interceptor';
 import { TenantId } from '../tenant/tenant-id.decorator';
 
 /**
@@ -22,6 +24,7 @@ import { TenantId } from '../tenant/tenant-id.decorator';
  */
 @Controller('conversations')
 @UseGuards(TenantGuard)
+@UseInterceptors(TenantInterceptor)
 export class ConversationController {
   private readonly logger = new Logger(ConversationController.name);
 

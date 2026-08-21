@@ -6,7 +6,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { TenantContext } from './tenant-context';
 
 /**
  * TenantGuard enforces tenant isolation at the HTTP layer.
@@ -36,7 +35,6 @@ export class TenantGuard implements CanActivate {
       throw new UnauthorizedException('Missing x-tenant-id header');
     }
 
-    // Verify tenant exists
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
     });
@@ -46,17 +44,8 @@ export class TenantGuard implements CanActivate {
       throw new UnauthorizedException(`Tenant '${tenantId}' not found`);
     }
 
-    // Attach tenantId to request for controllers
+    // Store tenantId on request for controllers
     request.tenantId = tenantId;
-
-    // Set the tenant context for this request's async execution
-    // This is the magic that makes the Prisma extension work.
-    TenantContext.runWithTenantSync(tenantId, () => {
-      // This is synchronous, but we need to store the tenant ID
-      // for the entire duration of the request.
-      // The AsyncLocalStorage will keep it for all async operations
-      // that start from this point.
-    });
 
     this.logger.debug(`[TenantGuard] Tenant authenticated: ${tenantId}`);
     return true;
