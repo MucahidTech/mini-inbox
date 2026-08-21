@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { LLMModule } from './llm/llm.module';
 
 @Module({
-  imports: [],
+  imports: [LLMModule],
   controllers: [AppController],
   providers: [AppService],
 })
