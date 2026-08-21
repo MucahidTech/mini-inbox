@@ -1,0 +1,220 @@
+############################################
+# Mini Inbox - API Test Suite
+# =============================
+# How to use:
+# 1. Install "REST Client" extension in VS Code
+# 2. Start the server: cd backend && npm run start:dev
+# 3. Ensure database is running: docker compose up -d
+# 4. Replace tenant IDs below with actual IDs from seed
+############################################
+
+# ============================================
+# Global Variables
+# ============================================
+@baseUrl = http://localhost:3000
+@tenantA = cmt2z0ugs0000uywo3g9ja0ce
+@tenantB = cmt2z0uhn0008uywo4sqfhp38
+
+############################################
+# 1. Tenant Tests
+############################################
+
+### 1.1 Fetch tenant list (should work WITHOUT header)
+GET {{baseUrl}}/tenants
+Content-Type: application/json
+
+### 1.2 Fetch tenant list (should also work WITH header)
+GET {{baseUrl}}/tenants
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+############################################
+# 2. Webhook Tests - Incoming Messages
+############################################
+
+### 2.1 Send message from new customer to Tenant A
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-001",
+  "from": "+966500000111",
+  "text": "Hello, I want to ask about the return policy"
+}
+
+### 2.2 Send another message from the SAME customer (should go to same conversation)
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-001",
+  "from": "+966500000111",
+  "text": "Is shipping free for large orders?"
+}
+
+### 2.3 Send message from a DIFFERENT customer to Tenant A
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-002",
+  "from": "+966500000222",
+  "text": "Do you offer warranty on devices?"
+}
+
+### 2.4 Send message from a customer to Tenant B (should be fully isolated)
+POST {{baseUrl}}/webhook/{{tenantB}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-003",
+  "from": "+966500000333",
+  "text": "I want to book an appointment for teeth cleaning"
+}
+
+### 2.5 Send message WITHOUT 'from' field (should return 400)
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "test",
+  "text": "Message without from field"
+}
+
+### 2.6 Send message WITHOUT 'text' field (should return 400)
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "test",
+  "from": "+966500000444"
+}
+
+### 2.7 Send message to NON-EXISTENT tenant (should return 400)
+POST {{baseUrl}}/webhook/nonexistent-tenant/message
+Content-Type: application/json
+
+{
+  "externalId": "test",
+  "from": "+966500000555",
+  "text": "Message to non-existent tenant"
+}
+
+############################################
+# 3. Conversations Tests - Tenant Isolation
+############################################
+
+### 3.1 Get conversations for Tenant A (should work)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+### 3.2 Get conversations for Tenant B (should show ONLY Tenant B conversations)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+x-tenant-id: {{tenantB}}
+
+### 3.3 Get conversations WITHOUT header (should return 401)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+
+### 3.4 Get conversations with NON-EXISTENT tenant (should return 401)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+x-tenant-id: nonexistent-tenant
+
+############################################
+# 4. Conversation Detail Tests
+# NOTE: Replace conversation ID with actual from test 3.1
+############################################
+
+### 4.1 Get conversation detail with CORRECT tenant (should work)
+GET {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+### 4.2 Get conversation detail with WRONG tenant (should return 404)
+GET {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea
+Content-Type: application/json
+x-tenant-id: {{tenantB}}
+
+### 4.3 Get NON-EXISTENT conversation (should return 404)
+GET {{baseUrl}}/conversations/nonexistent-id
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+############################################
+# 5. Takeover Tests
+############################################
+
+### 5.1 Take over a conversation (should work)
+POST {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea/takeover
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+### 5.2 Take over with WRONG tenant (should return 404)
+POST {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea/takeover
+Content-Type: application/json
+x-tenant-id: {{tenantB}}
+
+### 5.3 After takeover: send new message to same conversation (AI should NOT reply)
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-001",
+  "from": "+966500000111",
+  "text": "Message after takeover - should NOT have AI reply"
+}
+
+############################################
+# 6. Operator Reply Tests
+############################################
+
+### 6.1 Operator reply to a conversation (should work)
+POST {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea/reply
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+{
+  "text": "This is a manual operator reply"
+}
+
+### 6.2 Operator reply with WRONG tenant (should return 404)
+POST {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea/reply
+Content-Type: application/json
+x-tenant-id: {{tenantB}}
+
+{
+  "text": "This reply should NOT be delivered"
+}
+
+### 6.3 Operator reply with EMPTY text (should return 400 or error)
+POST {{baseUrl}}/conversations/cmt3bjorh0003uymsoas1jlea/reply
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+{
+  "text": ""
+}
+
+############################################
+# 7. Full Isolation Verification (Final Checks)
+############################################
+
+### 7.1 Get Tenant A conversations after all operations (should show 2-3 conversations)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+x-tenant-id: {{tenantA}}
+
+### 7.2 Get Tenant B conversations after all operations (should show only 1 conversation)
+GET {{baseUrl}}/conversations
+Content-Type: application/json
+x-tenant-id: {{tenantB}}
+
+############################################
+# Notes:
+# - After running the tests, use results to fill in actual IDs
+# - Tests 4, 5, and 6 require real conversation IDs from test 3
+# - If errors occur, check server logs (npm run start:dev)
+############################################
