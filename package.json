@@ -1,24 +1,44 @@
 {
   "name": "mini-inbox",
   "version": "1.0.0",
-  "description": "",
+  "description": "Multi-tenant customer support inbox with AI auto-reply",
   "workspaces": [
     "backend",
     "frontend"
   ],
   "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f db",
+    "db:migrate": "npm --prefix backend run prisma:migrate",
+    "db:seed": "npm --prefix backend run prisma:seed",
+    "db:setup": "npm run db:up && npm run db:migrate && npm run db:seed",
     "dev:backend": "npm --prefix backend run start:dev",
-    "dev:frontend": "npm --prefix frontend run dev"
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MucahidTech/mini-inbox.git"
   },
-  "keywords": [],
+  "keywords": [
+    "nestjs",
+    "nextjs",
+    "prisma",
+    "postgresql",
+    "multi-tenant",
+    "llm"
+  ],
   "author": "",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/MucahidTech/mini-inbox/issues"
   },
-  "homepage": "https://github.com/MucahidTech/mini-inbox#readme"
+  "homepage": "https://github.com/MucahidTech/mini-inbox#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
 }
