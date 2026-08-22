@@ -51,7 +51,7 @@ export default function ConversationThread({
   return (
     <div className="flex flex-col h-full">
       {/* Thread header */}
-      <div className="px-4 py-3 border-b border-gray-800 bg-gray-900/60">
+      <div className="px-4 py-3 border-b border-gray-800 bg-gray-900/60 shrink-0">
         <h3 className="text-sm font-bold text-white">
           {conversation.customer.name || conversation.customer.from}
         </h3>
@@ -68,7 +68,7 @@ export default function ConversationThread({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
+      <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3 min-h-0">
         {conversation.messages.length === 0 && (
           <div className="text-center text-gray-600 text-sm">
             No messages yet.

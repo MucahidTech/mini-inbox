@@ -111,9 +111,9 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout>
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden h-full">
         {/* Left sidebar: Conversation list */}
-        <div className="w-80 min-w-80 border-r border-gray-800 bg-gray-950/60 overflow-y-auto">
+        <div className="w-80 min-w-80 border-r border-gray-800 bg-gray-950/60 overflow-y-auto h-full">
           <ConversationList
             conversations={conversations}
             selectedConversationId={selectedConversationId}
@@ -123,10 +123,10 @@ export default function DashboardPage() {
         </div>
 
         {/* Right panel: Thread + Reply */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden h-full">
           {/* Error banner */}
           {error && (
-            <div className="mx-4 mt-3 bg-red-950/50 border border-red-800 text-red-200 px-4 py-2 rounded-lg text-sm flex items-center justify-between">
+            <div className="mx-4 mt-3 bg-red-950/50 border border-red-800 text-red-200 px-4 py-2 rounded-lg text-sm flex items-center justify-between shrink-0">
               <span>{error}</span>
               <button
                 onClick={() => setError(null)}
@@ -163,7 +163,7 @@ export default function DashboardPage() {
             !isThreadLoading && (
               <>
                 {/* Action bar */}
-                <div className="flex items-center justify-between px-4 py-2 border-b border-gray-800 bg-gray-900/40">
+                <div className="flex items-center justify-between px-4 py-2 border-b border-gray-800 bg-gray-900/40 shrink-0">
                   <button
                     onClick={() => loadConversations()}
                     className="text-xs text-gray-400 hover:text-gray-200 border border-gray-700/60 rounded-lg px-3 py-1.5 transition-colors"
@@ -187,16 +187,18 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                {/* Thread */}
-                <div className="flex-1 overflow-hidden">
+                {/* Thread - this is the ONLY scrollable area in the right panel */}
+                <div className="flex-1 overflow-y-auto min-h-0">
                   <ConversationThread conversation={selectedConversation} />
                 </div>
 
-                {/* Reply box */}
-                <ReplyBox
-                  conversationId={selectedConversation.id}
-                  onReplySent={handleReplySent}
-                />
+                {/* Reply box - fixed at bottom */}
+                <div className="shrink-0">
+                  <ReplyBox
+                    conversationId={selectedConversation.id}
+                    onReplySent={handleReplySent}
+                  />
+                </div>
               </>
             )}
         </div>

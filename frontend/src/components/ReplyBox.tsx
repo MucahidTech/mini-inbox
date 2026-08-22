@@ -32,7 +32,7 @@ export default function ReplyBox({
   }
 
   return (
-    <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-800 bg-gray-900/80">
+    <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-800 bg-gray-900/80 shrink-0">
       <input
         type="text"
         value={text}
