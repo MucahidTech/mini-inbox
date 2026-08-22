@@ -119,11 +119,11 @@ export const prismaTenantExtension = Prisma.defineExtension({
 // Helper Functions
 // ============================================
 
-function isTenantScopedModel(model: string): model is TenantScopedModel {
+export function isTenantScopedModel(model: string): model is TenantScopedModel {
   return (TENANT_SCOPED_MODELS as readonly string[]).includes(model);
 }
 
-function getTenantIdOrThrow(model: string): string {
+export function getTenantIdOrThrow(model: string): string {
   const tenantId = TenantContext.getTenantId();
   if (!tenantId) {
     throw new Error(
@@ -134,7 +134,7 @@ function getTenantIdOrThrow(model: string): string {
   return tenantId;
 }
 
-function applyTenantToWhere(args: any, tenantId: string): any {
+export function applyTenantToWhere(args: any, tenantId: string): any {
   const where = args.where ?? {};
 
   // If where is a non-object (e.g., unique compound where), skip auto-injection.
@@ -152,7 +152,7 @@ function applyTenantToWhere(args: any, tenantId: string): any {
   };
 }
 
-function applyTenantToData(args: any, tenantId: string): any {
+export function applyTenantToData(args: any, tenantId: string): any {
   const data = args.data ?? {};
 
   return {
