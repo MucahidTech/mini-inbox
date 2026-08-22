@@ -10,6 +10,7 @@ import {
   fetchConversations,
   fetchConversationById,
   takeoverConversation,
+  releaseConversation,
 } from "@/lib/api";
 import { ConversationDetail, ConversationListItem } from "@/lib/types";
 
@@ -101,6 +102,21 @@ export default function DashboardPage() {
     }
   }
 
+  // Handle release (re-enable AI)
+  async function handleRelease() {
+    if (!selectedConversationId) return;
+
+    try {
+      const updated = await releaseConversation(selectedConversationId);
+      setSelectedConversation(updated);
+      loadConversations();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to release conversation",
+      );
+    }
+  }
+
   // Handle reply sent
   function handleReplySent() {
     if (selectedConversationId) {
@@ -181,9 +197,12 @@ export default function DashboardPage() {
                   )}
 
                   {selectedConversation.isTakenOver && (
-                    <span className="text-xs text-amber-400 bg-amber-950/60 border border-amber-800/50 px-3 py-1.5 rounded-full">
-                      Taken Over — AI disabled
-                    </span>
+                    <button
+                      onClick={handleRelease}
+                      className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-lg px-4 py-1.5 shadow-lg shadow-emerald-500/20 transition-colors"
+                    >
+                      Release — Enable AI
+                    </button>
                   )}
                 </div>
 

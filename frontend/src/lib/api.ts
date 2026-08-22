@@ -70,6 +70,14 @@ export async function takeoverConversation(
   });
 }
 
+export async function releaseConversation(
+  id: string,
+): Promise<ConversationDetail> {
+  return apiFetch<ConversationDetail>(`/conversations/${id}/release`, {
+    method: "POST",
+  });
+}
+
 export async function operatorReply(
   id: string,
   text: string,
