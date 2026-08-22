@@ -48,7 +48,7 @@ export default function ConversationList({
   return (
     <div className="flex flex-col h-full overflow-y-auto">
       {conversations.map((conv) => {
-        const lastMessage = conv.messages.length > 0 ? conv.messages[0] : null;
+        const lastMessage = conv.messages?.[0] ?? null;
         const isSelected = conv.id === selectedConversationId;
 
         return (
