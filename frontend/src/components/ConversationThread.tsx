@@ -1,6 +1,7 @@
 "use client";
 
 import { ConversationDetail, Message } from "@/lib/types";
+import EmptyState from "./EmptyState";
 
 interface ConversationThreadProps {
   conversation: ConversationDetail;
@@ -70,9 +71,11 @@ export default function ConversationThread({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3 min-h-0">
         {conversation.messages.length === 0 && (
-          <div className="text-center text-gray-600 text-sm">
-            No messages yet.
-          </div>
+          <EmptyState
+            title="No messages yet"
+            description="This conversation is empty."
+            icon="📝"
+          />
         )}
 
         {conversation.messages.map((message) => {

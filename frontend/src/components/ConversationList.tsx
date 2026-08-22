@@ -1,12 +1,15 @@
 "use client";
 
 import { ConversationListItem } from "@/lib/types";
+import LoadingState from "./LoadingState";
+import EmptyState from "./EmptyState";
 
 interface ConversationListProps {
   conversations: ConversationListItem[];
   selectedConversationId: string | null;
   onSelect: (id: string) => void;
   isLoading: boolean;
+  error?: string | null;
 }
 
 export default function ConversationList({
@@ -14,20 +17,31 @@ export default function ConversationList({
   selectedConversationId,
   onSelect,
   isLoading,
+  error,
 }: ConversationListProps) {
   if (isLoading) {
+    return <LoadingState message="Loading conversations..." size="sm" />;
+  }
+
+  if (error) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-500 text-sm">
-        <span className="animate-pulse">Loading conversations...</span>
+      <div className="px-4 py-6">
+        <EmptyState
+          title="Failed to load conversations"
+          description={error}
+          icon="⚠️"
+        />
       </div>
     );
   }
 
   if (conversations.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-500 text-sm">
-        No conversations yet.
-      </div>
+      <EmptyState
+        title="No conversations yet"
+        description="When customers send messages, they will appear here."
+        icon="💬"
+      />
     );
   }
 

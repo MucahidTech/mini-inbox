@@ -52,7 +52,7 @@ export default function ReplyBox({
         className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
           !text.trim() || isSending
             ? "bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700/50"
-            : "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 shadow-lg shadow-indigo-500/20"
+            : "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 shadow-lg shadow-indigo-500/20 cursor-pointer"
         }`}
       >
         {isSending ? "Sending..." : "Send"}
