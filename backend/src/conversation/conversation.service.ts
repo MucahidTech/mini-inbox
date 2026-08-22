@@ -92,7 +92,7 @@ export class ConversationService {
 
   /**
    * Marks a conversation as taken over by an operator.
-   * Throws 404 if not found (tenant-scoped).
+   * Returns the full conversation with customer and messages.
    */
   async takeoverConversation(tenantId: string, conversationId: string) {
     const conversation = await this.prisma.tenantExt.conversation.findFirst({
@@ -106,10 +106,65 @@ export class ConversationService {
       throw new NotFoundException(`Conversation '${conversationId}' not found`);
     }
 
-    return this.prisma.tenantExt.conversation.update({
+    await this.prisma.tenantExt.conversation.update({
       where: { id: conversationId },
       data: { isTakenOver: true },
     });
+
+    // Return full conversation detail
+    const updatedConversation =
+      await this.prisma.tenantExt.conversation.findFirst({
+        where: {
+          id: conversationId,
+          tenantId,
+        },
+        include: {
+          customer: true,
+          messages: {
+            orderBy: { createdAt: 'asc' },
+          },
+        },
+      });
+
+    return updatedConversation;
+  }
+
+  /**
+   * Re-enables AI auto-reply for a conversation.
+   * This undoes the takeover action.
+   */
+  async releaseConversation(tenantId: string, conversationId: string) {
+    const conversation = await this.prisma.tenantExt.conversation.findFirst({
+      where: {
+        id: conversationId,
+        tenantId,
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException(`Conversation '${conversationId}' not found`);
+    }
+
+    await this.prisma.tenantExt.conversation.update({
+      where: { id: conversationId },
+      data: { isTakenOver: false },
+    });
+
+    const updatedConversation =
+      await this.prisma.tenantExt.conversation.findFirst({
+        where: {
+          id: conversationId,
+          tenantId,
+        },
+        include: {
+          customer: true,
+          messages: {
+            orderBy: { createdAt: 'asc' },
+          },
+        },
+      });
+
+    return updatedConversation;
   }
 
   /**

@@ -77,6 +77,24 @@ export class ConversationController {
   }
 
   /**
+   * POST /conversations/:id/release
+   * Re-enables AI auto-reply for this conversation.
+   */
+  @Post(':id/release')
+  async releaseConversation(
+    @TenantId() tenantId: string,
+    @Param('id') conversationId: string,
+  ) {
+    this.logger.log(
+      `[POST /conversations/${conversationId}/release] tenant=${tenantId}`,
+    );
+    return this.conversationService.releaseConversation(
+      tenantId,
+      conversationId,
+    );
+  }
+
+  /**
    * POST /conversations/:id/reply
    * Sends a manual operator reply.
    */
