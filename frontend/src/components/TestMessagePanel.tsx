@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { sendTestMessage, SendMessageResult } from "@/lib/api";
 import { useTenant } from "@/lib/TenantContext";
 
@@ -30,6 +30,15 @@ export default function TestMessagePanel({
   const [isSending, setIsSending] = useState(false);
   const [result, setResult] = useState<SendMessageResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const resultTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const errorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resultTimeoutRef.current) clearTimeout(resultTimeoutRef.current);
+      if (errorTimeoutRef.current) clearTimeout(errorTimeoutRef.current);
+    };
+  }, []);
 
   function handleOpen() {
     // Default tenant to currently selected one
@@ -59,10 +68,20 @@ export default function TestMessagePanel({
       if (onMessageSent) {
         onMessageSent();
       }
+      // Auto-dismiss after 3 seconds
+      if (resultTimeoutRef.current) clearTimeout(resultTimeoutRef.current);
+      resultTimeoutRef.current = setTimeout(() => {
+        setResult(null);
+      }, 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message");
-    } finally {
-      setIsSending(false);
+      const msg = err instanceof Error ? err.message : "Failed to send message";
+      setError(msg);
+
+      // Auto-dismiss error after 3 seconds
+      if (errorTimeoutRef.current) clearTimeout(errorTimeoutRef.current);
+      errorTimeoutRef.current = setTimeout(() => {
+        setError(null);
+      }, 3000);
     }
   }
 
