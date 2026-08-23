@@ -230,7 +230,14 @@ export default function DashboardPage() {
         </div>
       </div>
       {/* Floating test message panel */}
-      <TestMessagePanel onMessageSent={() => loadConversations()} />
+      <TestMessagePanel
+        onMessageSent={() => {
+          loadConversations();
+          if (selectedConversationId) {
+            loadConversationDetail(selectedConversationId);
+          }
+        }}
+      />
     </DashboardLayout>
   );
 }
