@@ -82,6 +82,8 @@ export default function TestMessagePanel({
       errorTimeoutRef.current = setTimeout(() => {
         setError(null);
       }, 3000);
+    } finally {
+      setIsSending(false);
     }
   }
 
