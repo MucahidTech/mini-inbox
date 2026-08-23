@@ -88,6 +88,29 @@ export async function operatorReply(
   });
 }
 
+// Webhook API (for testing)
+
+export interface SendMessageResult {
+  status: string;
+  conversationId: string;
+  messageId: string;
+  aiReplyStored: boolean;
+}
+
+export async function sendTestMessage(
+  tenantId: string,
+  payload: { externalId: string; from: string; text: string },
+): Promise<SendMessageResult> {
+  return apiFetch<SendMessageResult>(
+    `/webhook/${tenantId}/message`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    false,
+  );
+}
+
 // Tenant Context Helpers
 
 export function saveTenantId(tenantId: string): void {

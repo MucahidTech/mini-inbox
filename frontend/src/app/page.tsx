@@ -16,6 +16,7 @@ import {
   releaseConversation,
 } from "@/lib/api";
 import { ConversationDetail, ConversationListItem } from "@/lib/types";
+import TestMessagePanel from "@/components/TestMessagePanel";
 
 export default function DashboardPage() {
   const { selectedTenantId, selectedTenant } = useTenant();
@@ -228,6 +229,8 @@ export default function DashboardPage() {
             )}
         </div>
       </div>
+      {/* Floating test message panel */}
+      <TestMessagePanel onMessageSent={() => loadConversations()} />
     </DashboardLayout>
   );
 }
