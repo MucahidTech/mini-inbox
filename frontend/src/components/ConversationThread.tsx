@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import { ConversationDetail, Message } from "@/lib/types";
 import EmptyState from "./EmptyState";
 
@@ -49,6 +50,15 @@ function getSenderStyles(sender: Message["sender"]): {
 export default function ConversationThread({
   conversation,
 }: ConversationThreadProps) {
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [conversation.messages.length]);
+
   return (
     <div className="flex flex-col h-full">
       {/* Thread header */}
@@ -98,6 +108,7 @@ export default function ConversationThread({
             </div>
           );
         })}
+        <div ref={messagesEndRef} />
       </div>
     </div>
   );
