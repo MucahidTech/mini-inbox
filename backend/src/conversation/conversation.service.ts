@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Conversation, MessageSender } from '@prisma/client';
 
@@ -28,7 +23,7 @@ export class ConversationService {
     customerId: string,
     from: string,
   ): Promise<Conversation> {
-    let conversation = await this.prisma.tenantExt.conversation.findFirst({
+    const conversation = await this.prisma.tenantExt.conversation.findFirst({
       where: {
         tenantId,
         from,

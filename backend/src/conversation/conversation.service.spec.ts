@@ -24,7 +24,6 @@ describe('ConversationService', () => {
   };
 
   const tenantA = 'tenant-a-id';
-  const tenantB = 'tenant-b-id';
 
   const mockConversationA = {
     id: 'conv-a-1',
@@ -53,26 +52,6 @@ describe('ConversationService', () => {
         createdAt: new Date('2026-08-01T10:01:00Z'),
       },
     ],
-  };
-
-  const mockConversationB = {
-    id: 'conv-b-1',
-    tenantId: tenantB,
-    customerId: 'customer-b-1',
-    from: '+966500000002',
-    isTakenOver: false,
-    createdAt: new Date('2026-08-01T11:00:00Z'),
-    updatedAt: new Date('2026-08-01T11:00:00Z'),
-    customer: {
-      id: 'customer-b-1',
-      tenantId: tenantB,
-      from: '+966500000002',
-      externalId: null,
-      name: 'Customer B',
-      createdAt: new Date('2026-08-01T11:00:00Z'),
-      updatedAt: new Date('2026-08-01T11:00:00Z'),
-    },
-    messages: [],
   };
 
   beforeEach(async () => {

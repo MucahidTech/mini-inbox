@@ -28,7 +28,7 @@ export class TenantInterceptor implements NestInterceptor {
 
     // Wrap the entire request handling in the tenant context
     return new Observable((subscriber) => {
-      TenantContext.runWithTenant(tenantId, async () => {
+      void TenantContext.runWithTenant(tenantId, async () => {
         try {
           const result = await next.handle().toPromise();
           subscriber.next(result);

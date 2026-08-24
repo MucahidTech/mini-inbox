@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LLMProviderFactory } from '../llm/llm-provider.factory';
 import { TenantContext } from '../tenant/tenant-context';
-import { MessageSender, Conversation } from '@prisma/client';
+import { MessageSender } from '@prisma/client';
 
 /**
  * AutoReplyService handles the automatic AI response to incoming messages.
@@ -81,11 +81,11 @@ export class AutoReplyService {
         .join('\n');
 
       // 4. Build recent messages context (for better replies)
-      const recentMessages = conversation.messages
-        .slice()
-        .reverse()
-        .map((msg) => `${msg.sender}: ${msg.content}`)
-        .join('\n');
+      // const recentMessages = conversation.messages
+      //   .slice()
+      //   .reverse()
+      //   .map((msg) => `${msg.sender}: ${msg.content}`)
+      //   .join('\n');
 
       // 5. Call LLM provider
       try {
