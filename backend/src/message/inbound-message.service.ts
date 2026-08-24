@@ -56,6 +56,28 @@ export class InboundMessageService {
           dto.from,
         );
 
+      if (dto.externalId) {
+        const existingMessage = await this.prisma.tenantExt.message.findFirst({
+          where: {
+            tenantId: dto.tenantId,
+            externalId: dto.externalId,
+          },
+        });
+
+        if (existingMessage) {
+          this.logger.warn(
+            `[Inbound] Duplicate message detected. externalId=${dto.externalId} — skipping.`,
+          );
+          return {
+            customer,
+            conversation,
+            userMessage: existingMessage,
+            aiMessage: null,
+            duplicate: true,
+          };
+        }
+      }
+
       // 3. Store incoming Customer message
       const userMessage = await this.prisma.tenantExt.message.create({
         data: {
@@ -63,6 +85,7 @@ export class InboundMessageService {
           conversationId: conversation.id,
           sender: MessageSender.CUSTOMER,
           content: dto.text,
+          externalId: dto.externalId ?? null,
         },
       });
 

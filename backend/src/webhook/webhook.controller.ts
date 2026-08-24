@@ -88,6 +88,16 @@ export class WebhookController {
       );
 
       // Return minimal response — the dashboard will fetch full state via GET endpoints
+      if (result.duplicate) {
+        return {
+          status: 'duplicate',
+          conversationId: result.conversation.id,
+          messageId: result.userMessage.id,
+          aiReplyStored: false,
+          message: 'Duplicate message — skipped.',
+        };
+      }
+
       return {
         status: 'accepted',
         conversationId: result.conversation.id,

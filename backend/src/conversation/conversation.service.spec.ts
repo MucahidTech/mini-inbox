@@ -183,7 +183,7 @@ describe('ConversationService', () => {
 
       const result = await service.takeoverConversation(tenantA, 'conv-a-1');
 
-      expect(result.isTakenOver).toBe(true);
+      expect(result!.isTakenOver).toBe(true);
       expect(prismaMock.tenantExt.conversation.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'conv-a-1' },
@@ -222,7 +222,7 @@ describe('ConversationService', () => {
 
       const result = await service.releaseConversation(tenantA, 'conv-a-1');
 
-      expect(result.isTakenOver).toBe(false);
+      expect(result!.isTakenOver).toBe(false);
       expect(prismaMock.tenantExt.conversation.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'conv-a-1' },
