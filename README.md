@@ -19,15 +19,6 @@ Built with **NestJS + Prisma + PostgreSQL** on the backend and **Next.js (App Ro
 
 ---
 
-## Requirements
-
-- **Node.js** >= 20
-- **npm** >= 10
-- **Docker** (for PostgreSQL)
-- **Docker Compose**
-
----
-
 ## Quick Start
 
 From the repository root:
@@ -37,15 +28,13 @@ From the repository root:
 # 1. Install all dependencies
 
 npm run install:all
-
-# 2. Set up database (start PostgreSQL, run migrations, seed data)
-
 npm run db:setup
-
-# 3. Start both backend and frontend together
-
 npm run dev
 ```
+
+1. **`install:all`** — installs dependencies for root, backend, and frontend.
+2. **`db:setup`** — creates `.env` if missing, starts PostgreSQL, runs migrations, seeds data.
+3. **`dev`** — starts both servers.
 
 Then open **http://localhost:3001** in your browser.
 
