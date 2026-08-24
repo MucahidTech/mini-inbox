@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
   ReactNode,
 } from "react";
 import { fetchTenants, loadTenantId, saveTenantId } from "./api";
@@ -24,27 +25,15 @@ const TenantContext = createContext<TenantContextValue | undefined>(undefined);
 
 export function TenantProvider({ children }: { children: ReactNode }) {
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(() =>
+    typeof window !== "undefined" ? (loadTenantId() ?? null) : null,
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   const selectedTenant = tenants.find((t) => t.id === selectedTenantId) ?? null;
 
-  // Load tenants on mount
-  useEffect(() => {
-    refreshTenants();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Restore selected tenant from localStorage on mount
-  useEffect(() => {
-    const savedId = loadTenantId();
-    if (savedId) {
-      setSelectedTenantId(savedId);
-    }
-  }, []);
-
-  async function refreshTenants() {
+  const refreshTenants = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
@@ -55,12 +44,39 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
-  function selectTenant(tenantId: string) {
+  useEffect(() => {
+    let ignore = false;
+
+    async function init() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const list = await fetchTenants();
+        if (!ignore) setTenants(list);
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load tenants",
+          );
+        }
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    }
+
+    init();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const selectTenant = useCallback((tenantId: string) => {
     setSelectedTenantId(tenantId);
     saveTenantId(tenantId);
-  }
+  }, []);
 
   return (
     <TenantContext.Provider
