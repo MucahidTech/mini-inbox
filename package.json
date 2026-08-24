@@ -2,10 +2,6 @@
   "name": "mini-inbox",
   "version": "1.0.0",
   "description": "Multi-tenant customer support inbox with AI auto-reply",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "scripts": {
     "env:setup": "npm --prefix backend run env:setup",
     "db:up": "docker compose up -d",
