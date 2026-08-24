@@ -27,6 +27,7 @@ export default function TestMessagePanel({
   const [channel, setChannel] = useState(CHANNELS[0]);
   const [from, setFrom] = useState("+966500000111");
   const [text, setText] = useState("");
+  const [externalId, setExternalId] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [result, setResult] = useState<SendMessageResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +46,12 @@ export default function TestMessagePanel({
     if (selectedTenantId && !tenantId) {
       setTenantId(selectedTenantId);
     }
+    // Generate a default externalId when opening
+    if (!externalId) {
+      setExternalId(
+        `${channel.prefix}-${Date.now()}-${from.replace(/\D/g, "")}`,
+      );
+    }
     setIsOpen(true);
   }
 
@@ -55,11 +62,9 @@ export default function TestMessagePanel({
     setError(null);
     setResult(null);
 
-    const externalId = `${channel.prefix}-${Date.now()}-${from.replace(/\D/g, "")}`;
-
     try {
       const res = await sendTestMessage(tenantId, {
-        externalId,
+        externalId: externalId.trim(),
         from: from.trim(),
         text: text.trim(),
       });
@@ -180,10 +185,30 @@ export default function TestMessagePanel({
             />
           </div>
 
+          {/* External ID (auto-generated) */}
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">
+              External ID (auto-generated)
+            </label>
+            <input
+              type="text"
+              value={externalId}
+              onChange={(e) => setExternalId(e.target.value)}
+              placeholder="e.g., whatsapp-1234567890"
+              className="w-full bg-gray-800/80 border border-gray-700/60 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            />
+          </div>
+
           {/* Send button */}
           <button
             onClick={handleSend}
-            disabled={!tenantId || !from.trim() || !text.trim() || isSending}
+            disabled={
+              !tenantId ||
+              !from.trim() ||
+              !text.trim() ||
+              !externalId.trim() ||
+              isSending
+            }
             className="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed text-white rounded-lg py-2 text-sm font-semibold transition-all cursor-pointer"
           >
             {isSending ? "Sending..." : "Send Message"}
@@ -191,12 +216,22 @@ export default function TestMessagePanel({
 
           {/* Result */}
           {result && (
-            <div className="bg-emerald-950/40 border border-emerald-800/50 rounded-lg p-3 text-xs text-emerald-300 space-y-1">
-              <p>✅ Message accepted</p>
+            <div
+              className={`rounded-lg p-3 text-xs space-y-1 border ${
+                result.status === "duplicate"
+                  ? "bg-amber-950/40 border-amber-800/50 text-amber-300"
+                  : "bg-emerald-950/40 border-emerald-800/50 text-emerald-300"
+              }`}
+            >
+              <p>
+                {result.status === "duplicate"
+                  ? "⚠️ Duplicate message — skipped"
+                  : "✅ Message accepted"}
+              </p>
               <p>
                 AI Reply: {result.aiReplyStored ? "Stored" : "Skipped/No reply"}
               </p>
-              <p className="font-mono text-[10px] text-emerald-400/70 truncate">
+              <p className="font-mono text-[10px] opacity-70 truncate">
                 conv: {result.conversationId}
               </p>
             </div>

@@ -20,6 +20,7 @@ export interface Message {
   conversationId: string;
   sender: MessageSender;
   content: string;
+  externalId: string | null;
   createdAt: string;
 }
 
@@ -45,4 +46,12 @@ export interface ConversationDetail {
   updatedAt: string;
   customer: Customer;
   messages: Message[];
+}
+
+export interface SendMessageResult {
+  status: "accepted" | "duplicate";
+  conversationId: string;
+  messageId: string;
+  aiReplyStored: boolean;
+  message?: string;
 }
