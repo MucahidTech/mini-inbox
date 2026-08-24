@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
 import { ConversationDetail, Message } from "@/lib/types";
 import EmptyState from "./EmptyState";
 
@@ -52,7 +52,7 @@ export default function ConversationThread({
 }: ConversationThreadProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   // Scroll to bottom when messages change
-  useEffect(() => {
+  useLayoutEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "end",
