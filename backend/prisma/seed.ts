@@ -19,27 +19,27 @@ async function main() {
   // ============================================
   const electronicsTenant = await prisma.tenant.create({
     data: {
-      name: 'متجر الإلكترونيات',
-      systemPrompt: `أنت ممثل خدمة عملاء لمتجر إلكترونيات متخصص في بيع الأجهزة الإلكترونية.
-كن مهذبًا ومحترفًا، وأجب بإيجاز ووضوح باللغة العربية.
-إذا سُئلت عن سياسة الإرجاع أو الشحن، استخدم المعلومات المتوفرة في قاعدة المعرفة.
-لا تختلق معلومات غير موجودة.`,
+      name: 'Electronics Store',
+      systemPrompt: `You are a customer support representative for an electronics store specializing in electronic devices.
+Be polite and professional, and answer concisely and clearly in English.
+If asked about return policy or shipping, use the information available in the knowledge base.
+Do not make up information that does not exist.`,
       knowledgeBaseEntries: {
         create: [
           {
-            title: 'سياسة الإرجاع',
+            title: 'Return Policy',
             content:
-              'يمكن للعملاء إرجاع المنتجات خلال 14 يومًا من تاريخ الاستلام بشرط أن تكون في حالتها الأصلية مع العبوة الكاملة.',
+              'Customers can return products within 14 days of receipt, provided they are in original condition with complete packaging.',
           },
           {
-            title: 'سياسة الشحن',
+            title: 'Shipping Policy',
             content:
-              'الشحن مجاني للطلبات التي تزيد قيمتها عن 200 ريال. الطلبات الأقل من ذلك تُطبق عليها رسوم شحن قدرها 25 ريالًا. التوصيل خلال 3-5 أيام عمل.',
+              'Shipping is free for orders over $200. Orders below that incur a $25 shipping fee. Delivery takes 3-5 business days.',
           },
           {
-            title: 'الضمان',
+            title: 'Warranty',
             content:
-              'جميع الأجهزة الإلكترونية تأتي مع ضمان لمدة سنة كاملة ضد عيوب التصنيع. الضمان لا يغطي الأضرار الناتجة عن سوء الاستخدام.',
+              'All electronic devices come with a one-year warranty against manufacturing defects. The warranty does not cover damage from misuse.',
           },
         ],
       },
@@ -56,7 +56,7 @@ async function main() {
       tenantId: electronicsTenant.id,
       from: '+966500000001',
       externalId: 'ext-electronics-001',
-      name: 'عبدالله محمد',
+      name: 'John Doe',
     },
   });
 
@@ -80,27 +80,27 @@ async function main() {
   // ============================================
   const dentalTenant = await prisma.tenant.create({
     data: {
-      name: 'عيادة الأسنان',
-      systemPrompt: `أنت موظف استقبال في عيادة أسنان حديثة.
-كن ودودًا واحترافيًا، وأجب باللغة العربية.
-ساعد المرضى في حجز المواعيد والاستفسار عن الخدمات.
-استخدم المعلومات المتوفرة في قاعدة المعرفة للإجابة عن الأسئلة الشائعة.`,
+      name: 'Dental Clinic',
+      systemPrompt: `You are a receptionist at a modern dental clinic.
+Be friendly and professional, and answer in English.
+Help patients book appointments and inquire about services.
+Use the information available in the knowledge base to answer common questions.`,
       knowledgeBaseEntries: {
         create: [
           {
-            title: 'ساعات العمل',
+            title: 'Working Hours',
             content:
-              'العيادة مفتوحة من السبت إلى الخميس، من الساعة 9 صباحًا حتى 5 مساءً. الجمعة إجازة.',
+              'The clinic is open Saturday through Thursday, from 9 AM to 5 PM. Friday is a day off.',
           },
           {
-            title: 'حجز المواعيد',
+            title: 'Appointment Booking',
             content:
-              'يمكن حجز المواعيد عبر الهاتف أو الحضور شخصيًا. يجب تأكيد الموعد قبل 24 ساعة على الأقل، وإلا سيتم إلغاؤه تلقائيًا.',
+              'Appointments can be booked by phone or in person. Appointments must be confirmed at least 24 hours in advance, otherwise they will be automatically cancelled.',
           },
           {
-            title: 'الخدمات المتاحة',
+            title: 'Available Services',
             content:
-              'نقدم خدمات: تنظيف الأسنان، حشو العصب، التركيبات، التقويم، وتبييض الأسنان. جميع الخدمات تتم على يد أطباء متخصصين.',
+              'We offer: teeth cleaning, root canal treatment, crowns, orthodontics, and teeth whitening. All services are performed by specialized doctors.',
           },
         ],
       },
@@ -115,7 +115,7 @@ async function main() {
       tenantId: dentalTenant.id,
       from: '+966500000002',
       externalId: 'ext-dental-001',
-      name: 'سارة أحمد',
+      name: 'Jane Smith',
     },
   });
 

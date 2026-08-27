@@ -36,10 +36,10 @@ export class StubLLMProvider implements LLMProvider {
 
     // Determine which persona to use based on the system prompt
     const isElectronics =
-      systemPrompt.includes('إلكترونيات') ||
+      systemPrompt.includes('Electronics Store') ||
       systemPrompt.includes('electronics');
     const isDental =
-      systemPrompt.includes('أسنان') || systemPrompt.includes('dental');
+      systemPrompt.includes('Dental Clinic') || systemPrompt.includes('dental');
 
     if (isElectronics) {
       return this.getElectronicsReply(userMessage);
@@ -50,64 +50,64 @@ export class StubLLMProvider implements LLMProvider {
     }
 
     // Fallback generic reply
-    return 'شكرًا لتواصلكم معنا! وصلتنا رسالتكم وسنقوم بالرد عليكم في أقرب وقت ممكن.';
+    return 'Thank you for reaching out! We have received your message and will get back to you shortly.';
   }
 
   private getElectronicsReply(userMessage: string): string {
     const lower = userMessage.toLowerCase();
 
     if (
-      lower.includes('ارجاع') ||
       lower.includes('return') ||
-      lower.includes('استرجاع')
+      lower.includes('refund') ||
+      lower.includes('exchange')
     ) {
-      return 'نعتذر أن المنتج لم ينل إعجابك. يمكنك إرجاعه خلال 14 يومًا من تاريخ الاستلام بشرط أن يكون في حالته الأصلية مع العبوة الكاملة. هل تريد مني مساعدتك في بدء عملية الإرجاع؟';
+      return 'We are sorry the product did not meet your expectations. You can return it within 14 days of receipt, provided it is in original condition with complete packaging. Would you like me to help you start the return process?';
     }
 
     if (
-      lower.includes('شحن') ||
-      lower.includes('توصيل') ||
-      lower.includes('shipping')
+      lower.includes('shipping') ||
+      lower.includes('delivery') ||
+      lower.includes('ship')
     ) {
-      return 'الشحن مجاني للطلبات التي تزيد عن 200 ريال، والطلبات الأقل تُطبق عليها رسوم 25 ريالًا. التوصيل يستغرق من 3 إلى 5 أيام عمل. هل هناك شيء آخر يمكنني مساعدتك به؟';
+      return 'Shipping is free for orders over $200. Orders below that incur a $25 shipping fee. Delivery takes 3-5 business days. Is there anything else I can help you with?';
     }
 
-    if (lower.includes('ضمان') || lower.includes('warranty')) {
-      return 'جميع الأجهزة الإلكترونية لدينا تأتي مع ضمان لمدة سنة كاملة ضد عيوب التصنيع. الضمان لا يغطي الأضرار الناتجة عن سوء الاستخدام.';
+    if (lower.includes('warranty') || lower.includes('guarantee')) {
+      return 'All electronic devices come with a one-year warranty against manufacturing defects. The warranty does not cover damage from misuse.';
     }
 
-    return 'أهلًا بك في متجر الإلكترونيات! يسعدنا مساعدتك. هل يمكنك توضيح استفسارك أكثر حتى أتمكن من خدمتك بشكل أفضل؟';
+    return 'Welcome to our Electronics Store! How can I help you today?';
   }
 
   private getDentalReply(userMessage: string): string {
     const lower = userMessage.toLowerCase();
 
     if (
-      lower.includes('موعد') ||
-      lower.includes('حجز') ||
-      lower.includes('appointment')
+      lower.includes('appointment') ||
+      lower.includes('booking') ||
+      lower.includes('schedule')
     ) {
-      return 'بالطبع! يمكنك حجز موعد عبر الهاتف أو الحضور شخصيًا للعيادة. نود تذكيرك بأنه يجب تأكيد الموعد قبل 24 ساعة على الأقل. ما هو اليوم المناسب لك؟';
+      return 'Of course! You can book an appointment by phone or in person. Please note that appointments must be confirmed at least 24 hours in advance. What day works best for you?';
     }
 
     if (
-      lower.includes('ساعات') ||
-      lower.includes('وقت') ||
-      lower.includes('متى') ||
-      lower.includes('hours')
+      lower.includes('hours') ||
+      lower.includes('time') ||
+      lower.includes('when') ||
+      lower.includes('open')
     ) {
-      return 'العيادة مفتوحة من السبت إلى الخميس، من الساعة 9 صباحًا حتى 5 مساءً. الجمعة إجازة. هل يناسبك الحضور خلال هذه الأوقات؟';
+      return 'The clinic is open Saturday through Thursday, from 9 AM to 5 PM. Friday is a day off. Would you like to come in during these hours?';
     }
 
     if (
-      lower.includes('تنظيف') ||
-      lower.includes('تبييض') ||
-      lower.includes('تقويم') ||
-      lower.includes('cleaning')
+      lower.includes('cleaning') ||
+      lower.includes('whitening') ||
+      lower.includes('orthodontics') ||
+      lower.includes('root canal')
     ) {
-      return 'نقدم خدمات تنظيف الأسنان، تبييض الأسنان، التقويم، حشو العصب، والتركيبات. جميع الخدمات تتم على يد أطباء متخصصين. هل تود معرفة المزيد عن خدمة معينة؟';
+      return 'We offer teeth cleaning, teeth whitening, orthodontics, root canal treatment, and crowns. All services are performed by specialized doctors. Would you like to know more about a specific service?';
     }
 
-    return 'أهلًا بك في عيادة الأسنان! كيف يمكنني مساعدتك اليوم؟';
+    return 'Welcome to our Dental Clinic! How can I help you today?';
   }
 }
