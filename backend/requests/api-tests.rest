@@ -100,6 +100,16 @@ Content-Type: application/json
   "text": "Message to non-existent tenant"
 }
 
+### 2.8 Send DUPLICATE message (same externalId as 2.1 — should return duplicate status)
+POST {{baseUrl}}/webhook/{{tenantA}}/message
+Content-Type: application/json
+
+{
+  "externalId": "whatsapp-001",
+  "from": "+966500000111",
+  "text": "This is a duplicate message"
+}
+
 ############################################
 # 3. Conversations Tests - Tenant Isolation
 ############################################
